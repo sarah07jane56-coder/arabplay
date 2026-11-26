@@ -49,14 +49,36 @@ main{max-width:1120px;margin:auto;padding:28px 20px 56px}.hero{display:grid;grid
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:24px}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.arab-art{min-height:170px}.arab-circle{width:170px;font-size:4.5rem}.level-grid,.game-grid{grid-template-columns:repeat(2,1fr)}.section-head{align-items:start;flex-direction:column}.topbar{padding:12px 4vw}.topright{gap:6px}.pill{font-size:.78rem;padding:7px 9px}.brand{font-size:1.1rem}}
 @media(max-width:420px){main{padding:18px 12px 40px}.choices{grid-template-columns:1fr}.level-card,.game-card{padding:14px}.match-grid{gap:7px}.match-option{font-size:.9rem;padding:8px 5px}.reset{font-size:.78rem}}
+
+/* Lapisan autentikasi ArabPlay */
+.auth-shell{max-width:560px;margin:36px auto;padding:24px;background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:0 12px 35px #1231}
+.auth-brand{text-align:center;margin-bottom:18px}.auth-brand .mark{font-size:2.4rem}.auth-tabs{display:flex;gap:8px;margin:18px 0}.auth-tabs button{flex:1;padding:11px;border:1px solid var(--line);background:#f7fbf7;border-radius:12px;font-weight:800}.auth-tabs button.active{background:var(--green);color:white;border-color:var(--green)}
+.auth-form{display:grid;gap:11px}.auth-form label{font-weight:750;font-size:.9rem}.auth-form input{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;margin-top:5px;font:inherit}.auth-message{padding:11px;border-radius:10px;background:#fff4d4;color:#674b00;margin-top:12px;line-height:1.5}.auth-message.error{background:#fff0ee;color:#8d3030}.auth-message.success{background:#e3f8e9;color:#14643e}.auth-small{font-size:.86rem;color:var(--muted);line-height:1.5}.auth-actions{display:flex;gap:8px;flex-wrap:wrap}.role-banner{max-width:1120px;margin:14px auto 0;padding:0 20px;display:flex;justify-content:space-between;gap:10px;align-items:center}.role-banner button{border:1px solid var(--line);background:white;border-radius:10px;padding:8px 12px;font-weight:800}.teacher-panel{max-width:1120px;margin:18px auto;padding:20px;background:white;border:1px solid var(--line);border-radius:20px}.teacher-panel table{width:100%;border-collapse:collapse}.teacher-panel th,.teacher-panel td{padding:9px;border-bottom:1px solid var(--line);text-align:left}
+@media(max-width:600px){.auth-shell{margin:18px 12px;padding:18px}.role-banner{padding:0 12px}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <header class="topbar">
   <div class="brand">Arab<span>Play</span> <small style="font-weight:500;font-size:.7rem">لغة عربية, cara seru!</small></div>
   <div class="topright"><div class="pill">⭐ <b id="points">0</b> poin</div><div class="pill">🔥 <b id="streak">0</b> benar</div><button class="reset" id="resetBtn" title="Mulai ulang progres">Reset</button></div>
 </header>
-<main>
+<section class="auth-shell" id="authShell">
+  <div class="auth-brand"><div class="mark">عَرَبِيَّة 🌿</div><h1 style="margin:5px 0;color:var(--deep)">ArabPlay</h1><p class="auth-small">Pilih portal masuk sesuai peranmu.</p></div>
+  <div class="auth-tabs"><button type="button" class="active" id="studentTab">Portal Murid</button><button type="button" id="teacherTab">Portal Guru</button></div>
+  <form class="auth-form" id="authForm">
+    <label>Email<input id="authEmail" type="email" autocomplete="username" required placeholder="nama@email.com"></label>
+    <label>Kata sandi<input id="authPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="Minimal 8 karakter"></label>
+    <label id="nameField" class="hidden">Nama lengkap<input id="authName" type="text" autocomplete="name" placeholder="Nama lengkap murid"></label>
+    <div class="auth-actions"><button class="cta" id="loginButton" type="submit">Masuk sebagai Murid</button><button class="secondary" id="registerButton" type="button">Daftar akun murid</button></div>
+    <button class="secondary" id="forgotButton" type="button">Lupa kata sandi?</button>
+  </form>
+  <div id="authMessage" class="auth-message hidden" role="status" aria-live="polite"></div>
+  <p class="auth-small" id="authHint">Murid dapat masuk atau membuat akun sendiri. Akun guru dibuat oleh pengelola dan tidak dapat mendaftar sebagai guru dari halaman publik.</p>
+</section>
+<div class="role-banner hidden" id="roleBanner"><span id="welcomeText"></span><button id="logoutButton" type="button">Keluar</button></div>
+<section class="teacher-panel hidden" id="teacherPanel"><h2>Dashboard Guru</h2><p class="auth-small">Ringkasan ini menampilkan data tugas yang dapat dibaca oleh akun guru sesuai kebijakan Row Level Security.</p><div id="teacherMessage" class="auth-message hidden"></div><div id="teacherContent">Memuat data kelas...</div></section>
+<main id="studentApp" class="hidden">
   <section class="hero">
     <div><div class="eyebrow">Belajar sambil bermain</div><h1>Bahasa Arab jadi<br><span style="color:var(--green)">lebih menyenangkan.</span></h1><p>Latih kosakata, pahami arti, susun kalimat, dan uji kemampuanmu melalui mini games yang singkat dan interaktif.</p><button class="cta" id="startBtn">Mulai bermain ↓</button></div>
     <div class="arab-art"><div class="arab-circle" aria-label="Huruf Arab">عَرَبِيَّة</div><div class="float f1">مرحَبًا!</div><div class="float f2">Ayo belajar!</div></div>
@@ -126,7 +148,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:24px}
     <div class="actions"><button class="primary-small" id="playAgainBtn">Main lagi</button></div>
   </section>
 </main>
-<footer>ArabPlay · Belajar sedikit demi sedikit, setiap hari. Audio memakai suara Arab yang tersedia di perangkat/browser.</footer>
+<footer id="appFooter" class="hidden">ArabPlay · Belajar sedikit demi sedikit, setiap hari. Audio memakai suara Arab yang tersedia di perangkat/browser.</footer>
 <script>
 const BANK={
 sd:[
@@ -350,7 +372,7 @@ function setScore(){
  $("points").textContent=points;$("streak").textContent=streak;
  $("progressText").textContent=Math.min(correctTotal,10)+" dari 10 soal";
  $("progressFill").style.width=Math.min(correctTotal*10,100)+"%";
- localStorage.setItem("arabplay_points",points);localStorage.setItem("arabplay_correct",correctTotal);localStorage.setItem("arabplay_attempts",attempts);
+ // Progres permanen disimpan ke Supabase setelah sesi permainan selesai.
  const tiers=[
   {name:"Pemula",min:0,max:50,desc:"Mulai petualangan Bahasa Arabmu."},
   {name:"Penjelajah Kosakata",min:50,max:150,desc:"Kamu mulai menguasai lebih banyak kosakata."},
@@ -557,9 +579,117 @@ function renderQuiz(){
 document.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>{level=b.dataset.level;document.querySelectorAll("[data-level]").forEach(x=>x.classList.toggle("active",x===b));$("levelLabel").textContent=LEVEL_NAMES[level];resetSession();initGame()});
 document.querySelectorAll("[data-game]").forEach(b=>b.onclick=()=>{game=b.dataset.game;document.querySelectorAll("[data-game]").forEach(x=>x.classList.toggle("active",x===b));resetSession();initGame();$("gameArea").scrollIntoView({behavior:"smooth",block:"start"})});
 $("startBtn").onclick=()=>$("levels").scrollIntoView({behavior:"smooth",block:"start"});
-$("resetBtn").onclick=()=>{if(confirm("Reset poin dan progres belajar?")){points=0;streak=0;correctTotal=0;attempts=0;localStorage.removeItem("arabplay_points");localStorage.removeItem("arabplay_correct");localStorage.removeItem("arabplay_attempts");setScore();initGame()}};
+$("resetBtn").onclick=()=>{if(confirm("Mulai ulang sesi permainan? Riwayat tersimpan di akun tidak akan dihapus.")){streak=0;resetSession();initGame()}};
 $("playAgainBtn").onclick=()=>{resetSession();initGame();$("gameArea").scrollIntoView({behavior:"smooth",block:"start"})};
 initGame();
 </script>
+
+<script>
+/* Konfigurasi Supabase: isi dengan Project URL dan anon/public key dari Supabase.
+   Jangan pernah menaruh service_role key di browser atau repository publik. */
+const ARABPLAY_SUPABASE_URL = "https://wkifednczngkmfyxogny.supabase.co";
+const ARABPLAY_SUPABASE_ANON_KEY = "sb_publishable_Kx5HhpCiFUavIyTVM0XnsA_hP6zHI-8";
+const arabClientReady = window.supabase && ARABPLAY_SUPABASE_URL.startsWith("https://") && !ARABPLAY_SUPABASE_URL.includes("ISI_") && !ARABPLAY_SUPABASE_ANON_KEY.includes("ISI_");
+const arabSupabase = arabClientReady ? window.supabase.createClient(ARABPLAY_SUPABASE_URL, ARABPLAY_SUPABASE_ANON_KEY, {
+  auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+}) : null;
+let arabUser=null, arabProfile=null, arabPortal="student", arabSaving=false;
+const byId=id=>document.getElementById(id);
+function authNotice(message,type="info"){
+ const el=byId("authMessage");el.textContent=message;el.className="auth-message"+(type==="error"?" error":type==="success"?" success":"");
+}
+function setPortal(portal){
+ arabPortal=portal;byId("studentTab").classList.toggle("active",portal==="student");byId("teacherTab").classList.toggle("active",portal==="teacher");
+ byId("registerButton").classList.toggle("hidden",portal!=="student");byId("nameField").classList.add("hidden");
+ byId("loginButton").textContent=portal==="student"?"Masuk sebagai Murid":"Masuk sebagai Guru";
+ byId("authHint").textContent=portal==="student"?"Murid dapat masuk atau membuat akun sendiri. Pendaftaran mandiri selalu menghasilkan role student.":"Gunakan akun guru yang telah disiapkan pengelola. Pendaftaran guru tidak tersedia secara publik.";
+ byId("authMessage").classList.add("hidden");
+}
+async function loadProfile(user){
+ const {data,error}=await arabSupabase.from("profiles").select("id,username,full_name,role").eq("id",user.id).single();
+ if(error) throw new Error("Profil pengguna tidak dapat dibaca. Periksa trigger handle_new_user dan policy profiles_select_access. Detail: "+error.message);
+ return data;
+}
+function showStudentApp(profile){
+ byId("authShell").classList.add("hidden");byId("teacherPanel").classList.add("hidden");byId("studentApp").classList.remove("hidden");byId("appFooter").classList.remove("hidden");
+ byId("roleBanner").classList.remove("hidden");byId("welcomeText").textContent="Halo, "+(profile.full_name||profile.username)+" · Murid";
+}
+function showTeacherApp(profile){
+ byId("authShell").classList.add("hidden");byId("studentApp").classList.add("hidden");byId("appFooter").classList.add("hidden");byId("teacherPanel").classList.remove("hidden");byId("roleBanner").classList.remove("hidden");
+ byId("welcomeText").textContent="Halo, "+(profile.full_name||profile.username)+" · Guru";
+ loadTeacherDashboard();
+}
+async function enterApp(user){
+ arabUser=user;arabProfile=await loadProfile(user);
+ if(arabPortal==="teacher" && arabProfile.role!=="teacher") throw new Error("Akun ini bukan akun guru. Silakan gunakan Portal Murid.");
+ if(arabPortal==="student" && arabProfile.role!=="student") throw new Error("Akun ini bukan akun murid. Silakan gunakan Portal Guru.");
+ if(arabProfile.role==="teacher") showTeacherApp(arabProfile); else {showStudentApp(arabProfile);await loadStudentProgress();}
+}
+async function loadStudentProgress(){
+ const {data,error}=await arabSupabase.from("game_sessions").select("points,correct,wrong,accuracy").eq("student_id",arabUser.id);
+ if(error){console.warn("Progres belum dapat dimuat:",error.message);return;}
+ points=(data||[]).reduce((n,r)=>n+Number(r.points||0),0);
+ correctTotal=(data||[]).reduce((n,r)=>n+Number(r.correct||0),0);
+ attempts=(data||[]).reduce((n,r)=>n+Number(r.correct||0)+Number(r.wrong||0),0);
+ streak=0;setScore();
+}
+async function saveGameSession(){
+ if(!arabSupabase||!arabUser||arabProfile?.role!=="student"||arabSaving)return;
+ if(sessionAttempts===0)return;
+ arabSaving=true;
+ const accuracy=sessionAttempts?Number((sessionCorrect/sessionAttempts*100).toFixed(2)):0;
+ const payload={student_id:arabUser.id,game,level,correct:sessionCorrect,wrong:sessionWrong,points:sessionPoints,accuracy,played_at:new Date().toISOString()};
+ const {error}=await arabSupabase.from("game_sessions").insert(payload);
+ arabSaving=false;
+ if(error){console.error("Gagal menyimpan sesi:",error);authNotice("Sesi selesai tetapi belum tersimpan ke database: "+error.message,"error");return;}
+ authNotice("Hasil permainan berhasil disimpan ke akunmu.","success");
+}
+async function loadTeacherDashboard(){
+ const target=byId("teacherContent");target.textContent="Memuat data kelas...";
+ const {data,error}=await arabSupabase.from("classes").select("id,name,level,created_at").eq("teacher_id",arabUser.id).order("created_at",{ascending:false});
+ if(error){target.textContent="Data kelas belum dapat dimuat: "+error.message;return;}
+ if(!data?.length){target.innerHTML="<p>Belum ada kelas yang dibuat untuk akun ini. Pengelolaan kelas akan diaktifkan setelah policy dan alur kelas diverifikasi.</p>";return;}
+ const table=document.createElement("table");table.innerHTML="<thead><tr><th>Nama kelas</th><th>Jenjang</th></tr></thead>";
+ const body=document.createElement("tbody");data.forEach(row=>{const tr=document.createElement("tr");const name=document.createElement("td"),levelCell=document.createElement("td");name.textContent=row.name;levelCell.textContent=row.level;tr.append(name,levelCell);body.appendChild(tr);});table.appendChild(body);target.replaceChildren(table);
+}
+byId("studentTab").addEventListener("click",()=>setPortal("student"));
+byId("teacherTab").addEventListener("click",()=>setPortal("teacher"));
+byId("authForm").addEventListener("submit",async event=>{
+ event.preventDefault();if(!arabSupabase){authNotice("Konfigurasi Supabase belum diisi. Masukkan Project URL dan anon/public key pada bagian konfigurasi file.","error");return;}
+ const email=byId("authEmail").value.trim(),password=byId("authPassword").value;
+ byId("loginButton").disabled=true;
+ try{const {data,error}=await arabSupabase.auth.signInWithPassword({email,password});if(error)throw error;await enterApp(data.user);}
+ catch(error){authNotice(error.message||"Login gagal.","error");}
+ finally{byId("loginButton").disabled=false;}
+});
+byId("registerButton").addEventListener("click",async()=>{
+ if(!arabSupabase){authNotice("Konfigurasi Supabase belum diisi.","error");return;}
+ const email=byId("authEmail").value.trim(),password=byId("authPassword").value;
+ byId("nameField").classList.remove("hidden");const fullName=byId("authName").value.trim();
+ if(!fullName){authNotice("Isi nama lengkap murid terlebih dahulu.","error");return;}
+ if(password.length<8){authNotice("Kata sandi minimal 8 karakter.","error");return;}
+ try{
+  const {data,error}=await arabSupabase.auth.signUp({email,password,options:{data:{full_name:fullName,role:"student"}}});
+  if(error)throw error;
+  if(data.session){await enterApp(data.user);}else authNotice("Pendaftaran berhasil dimulai. Periksa email untuk verifikasi akun, lalu masuk melalui Portal Murid.","success");
+ }catch(error){authNotice(error.message||"Pendaftaran gagal.","error");}
+});
+byId("forgotButton").addEventListener("click",async()=>{
+ if(!arabSupabase){authNotice("Konfigurasi Supabase belum diisi.","error");return;}
+ const email=byId("authEmail").value.trim();if(!email){authNotice("Masukkan email terlebih dahulu.","error");return;}
+ const {error}=await arabSupabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ authNotice(error?error.message:"Jika email terdaftar, tautan pemulihan kata sandi akan dikirim.",error?"error":"success");
+});
+byId("logoutButton").addEventListener("click",async()=>{if(arabSupabase)await arabSupabase.auth.signOut();location.reload();});
+// Simpan hasil saat laporan sesi selesai; fungsi permainan asli tetap dipakai.
+const arabOriginalShowSessionReport=showSessionReport;
+showSessionReport=function(completed=false){arabOriginalShowSessionReport(completed);if(completed)saveGameSession();};
+(async function bootArabPlay(){
+ if(!arabSupabase){setPortal("student");authNotice("File sudah dilengkapi integrasi Supabase. Isi Project URL dan anon/public key sebelum menjalankan aplikasi.","info");return;}
+ const {data:{session}}=await arabSupabase.auth.getSession();
+ if(session){try{await enterApp(session.user);}catch(error){await arabSupabase.auth.signOut();authNotice(error.message,"error");}}
+})();
+</script>
+
 </body>
 </html>
